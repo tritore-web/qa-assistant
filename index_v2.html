@@ -304,6 +304,179 @@ document.getElementById("output").innerText
 alert("Copied");
 });
 
+    document
+.getElementById("generateBtn")
+.addEventListener("click", generateBugReport);
+
+async function generateBugReport(){
+
+const output =
+document.getElementById("output");
+
+const status =
+document.getElementById("status");
+
+status.innerText = "Generating...";
+
+output.innerText = "Generating bug report...";
+
+const today = new Date();
+
+const formattedDate =
+today.toLocaleDateString("en-GB");
+
+const prompt = `
+
+You are a Senior QA Engineer.
+
+Generate the bug report in B1 English.
+
+Apply the following rules:
+
+- UI Cosmetic Error => Severity TRIVIAL
+- Generate Error Category
+- Generate Error Sub-Category
+- Generate Error Type
+- Generate Error Severity
+- Generate Error Impact
+- Generate Root Cause Suggestion
+
+Output format:
+
+Title:
+
+Description:
+
+Test Data:
+Environment:
+Browser:
+Form/Data Consultation Name:
+MEP name-surname:
+TIPA name-surname:
+APA name-surname:
+Request ID:
+
+Steps Followed:
+
+Current Result:
+
+Expected Result:
+
+Additional Info:
+
+Reported by: TORIBIO Ines (e-Portal)
+Date: ${formattedDate}
+
+Error Category:
+Error Sub-Category:
+Error Type:
+Error Severity:
+Error Impact:
+Root Cause Suggestion:
+
+Context:
+
+Project:
+${document.getElementById("project").value}
+
+Environment:
+${document.getElementById("environment").value}
+
+Browser:
+${document.getElementById("browser").value}
+
+Application Version:
+${document.getElementById("version").value}
+
+Form/Data Consultation Name:
+${document.getElementById("formName").value}
+
+Requirement ID:
+${document.getElementById("requirementId").value}
+
+Requirement Title:
+${document.getElementById("requirementTitle").value}
+
+Requirement Text:
+${document.getElementById("requirementText").value}
+
+Test Case ID:
+${document.getElementById("testCaseId").value}
+
+MEP:
+${document.getElementById("mep").value}
+
+TIPA:
+${document.getElementById("tipa").value}
+
+APA:
+${document.getElementById("apa").value}
+
+Request ID:
+${document.getElementById("requestId").value}
+
+Bug Description:
+${document.getElementById("bugDescription").value}
+
+Additional Notes:
+${document.getElementById("additionalNotes").value}
+
+`;
+
+try{
+
+const response = await fetch(
+"https://api.openai.com/v1/chat/completions",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer " +
+document.getElementById("apiKey").value
+},
+body:JSON.stringify({
+model:"gpt-4.1",
+messages:[
+{
+role:"user",
+content:prompt
+}
+],
+temperature:0.2
+})
+}
+);
+
+const data = await response.json();
+
+if(data.error){
+status.innerText =
+"Error: " + data.error.message;
+
+output.innerText =
+JSON.stringify(data,null,2);
+
+return;
+}
+
+output.innerText =
+data.choices[0].message.content;
+
+status.innerText =
+"Generation completed";
+
+}
+catch(error){
+
+status.innerText =
+"Connection error";
+
+output.innerText =
+error.message;
+
+}
+
+}
 </script>
 
 </body>
