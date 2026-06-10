@@ -1,15 +1,310 @@
 <!DOCTYPE html>
-<html>
+
+<html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>QA Assistant V2.1</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#f5f7fb;
+    padding:20px;
+}
+
+.container{
+    max-width:1600px;
+    margin:auto;
+}
+
+.header{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin-bottom:20px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+}
+
+.header h1{
+    color:#1e293b;
+}
+
+.layout{
+    display:grid;
+    grid-template-columns:45% 55%;
+    gap:20px;
+}
+
+.card{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    margin-bottom:20px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+}
+
+.card h2{
+    margin-bottom:15px;
+    color:#334155;
+}
+
+.grid2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+label{
+    display:block;
+    font-size:12px;
+    font-weight:bold;
+    margin-bottom:5px;
+    color:#64748b;
+}
+
+input,
+select,
+textarea{
+    width:100%;
+    padding:10px;
+    border:1px solid #cbd5e1;
+    border-radius:8px;
+}
+
+textarea{
+    min-height:120px;
+}
+
+.output{
+    min-height:800px;
+    background:#0f172a;
+    color:#f8fafc;
+    padding:20px;
+    border-radius:10px;
+    white-space:pre-wrap;
+    overflow:auto;
+}
+
+.buttonBar{
+    display:flex;
+    gap:10px;
+    margin-top:15px;
+}
+
+button{
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+.secondary{
+    background:#64748b;
+}
+
+.secondary:hover{
+    background:#475569;
+}
+
+.status{
+    margin-top:10px;
+    color:#475569;
+    font-size:13px;
+}
+
+</style>
+
 </head>
 
 <body>
 
-<h1>QA Assistant V2.1</h1>
+<div class="container">
 
-<p>Development Branch Working Correctly</p>
+<div class="header">
+    <h1>QA Assistant V2.1</h1>
+    <p>UAT Bug Report Generator</p>
+</div>
+
+<div class="layout">
+
+<!-- LEFT COLUMN -->
+
+<div>
+
+<div class="card">
+<h2>General Information</h2>
+
+<div class="grid2">
+
+<div>
+<label>Project</label>
+<select id="project">
+<option selected>Request Form</option>
+<option>Data Consultation</option>
+<option>Administration</option>
+</select>
+</div>
+
+<div>
+<label>Environment</label>
+<select id="environment">
+<option selected>Pre-Prod</option>
+<option>DEV</option>
+<option>PROD</option>
+</select>
+</div>
+
+<div>
+<label>Browser</label>
+<select id="browser">
+<option selected>Edge</option>
+<option>Chrome</option>
+<option>Firefox</option>
+<option>Other</option>
+</select>
+</div>
+
+<div>
+<label>Application Version</label>
+<input id="version">
+</div>
+
+</div>
+
+</div>
+
+<div class="card">
+<h2>Requirement Information</h2>
+
+<label>Form / Data Consultation Name</label> <input id="formName">
+
+<label>Requirement ID</label> <input id="requirementId">
+
+<label>Requirement Title</label> <input id="requirementTitle">
+
+<label>Requirement Text</label>
+
+<textarea id="requirementText"></textarea>
+
+<label>Test Case ID</label> <input id="testCaseId">
+
+</div>
+
+<div class="card">
+<h2>Actors</h2>
+
+<label>MEP Name-Surname</label> <input id="mep">
+
+<label>TIPA Name-Surname</label> <input id="tipa">
+
+<label>APA Name-Surname</label> <input id="apa">
+
+<label>Request ID</label> <input id="requestId">
+
+</div>
+
+</div>
+
+<!-- RIGHT COLUMN -->
+
+<div>
+
+<div class="card">
+
+<h2>OpenAI Configuration</h2>
+
+<label>API Key</label> <input id="apiKey" type="password">
+
+<div class="status" id="status">
+Ready
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Bug Information</h2>
+
+<label>Bug Description</label>
+
+<textarea id="bugDescription"></textarea>
+
+<label>Additional Notes</label>
+
+<textarea id="additionalNotes"></textarea>
+
+<div class="buttonBar">
+
+<button id="generateBtn">
+Generate Bug Report
+</button>
+
+<button class="secondary" id="copyBtn">
+Copy Result
+</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Generated Bug Report</h2>
+
+<div id="output" class="output">
+Waiting for generation...
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+// Save API Key automatically
+
+const apiInput = document.getElementById("apiKey");
+
+apiInput.value =
+localStorage.getItem("openai_api_key") || "";
+
+apiInput.addEventListener("change", () => {
+    localStorage.setItem(
+        "openai_api_key",
+        apiInput.value
+    );
+});
+
+document
+.getElementById("copyBtn")
+.addEventListener("click", () => {
+
+navigator.clipboard.writeText(
+document.getElementById("output").innerText
+);
+
+alert("Copied");
+});
+
+</script>
 
 </body>
 </html>
